@@ -1,0 +1,13 @@
+import { z } from "zod";
+import { DRIVER_STATUSES } from "./drivers.constants";
+const textOpt = (m: number) => z.string().trim().max(m).optional().or(z.literal(""));
+const uuidOpt = z.string().uuid().optional().or(z.literal(""));
+export const createDriverSchema = z.object({ name: z.string().trim().min(2).max(120), mobile: z.string().trim().min(7).max(20), whatsapp: textOpt(20), email: z.string().trim().email().toLowerCase().optional().or(z.literal("")), address: textOpt(500), licenseNumber: z.string().trim().min(2).max(80), licenseExpiryDate: z.coerce.date().optional().nullable(), idProofUrl: textOpt(500), salaryCommissionType: textOpt(80), emergencyContact: textOpt(120), assignedVehicleId: uuidOpt, status: z.enum(DRIVER_STATUSES).default("AVAILABLE") });
+export const updateDriverSchema = createDriverSchema.partial().extend({ id: z.string().uuid() });
+export const driverFiltersSchema = z.object({ search: textOpt(120), status: z.enum(DRIVER_STATUSES).optional().or(z.literal("")) });
+export const createDriverLoginSchema = z.object({ driverId: z.string().uuid(), email: z.string().trim().email().toLowerCase(), password: z.string().min(6).optional().or(z.literal("")) });
+export const uploadDriverDocumentSchema = z.object({ driverId: z.string().uuid(), title: z.string().trim().min(2).max(120), expiryDate: z.coerce.date().optional().nullable() });
+export const deleteDriverDocumentSchema = z.object({ driverId: z.string().uuid(), documentId: z.string().uuid() });
+export const deleteDriverSchema = z.object({ id: z.string().uuid() });
+export type CreateDriverInput = z.infer<typeof createDriverSchema>;
+export type UpdateDriverInput = z.infer<typeof updateDriverSchema>;

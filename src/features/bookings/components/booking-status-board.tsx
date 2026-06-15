@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { BOOKING_STATUSES } from "../bookings.constants";
+import type { BookingListRow } from "../bookings.types";
+export function BookingStatusBoard({ bookings }: { bookings: BookingListRow[] }) { return <div className="grid gap-4 xl:grid-cols-5">{BOOKING_STATUSES.map(status => <div key={status} className="rounded-xl border bg-card p-3"><p className="mb-3 text-sm font-semibold">{status.replaceAll("_"," ")}</p><div className="space-y-2">{bookings.filter(b=>b.bookingStatus===status).map(b=><Link key={b.id} href={`/agency/bookings/${b.id}`} className="block rounded-lg border bg-background p-3 text-sm"><p className="font-medium">{b.bookingNumber}</p><p className="text-xs text-muted-foreground">{b.customerName} · ₹{Number(b.bookingAmount).toLocaleString("en-IN")}</p></Link>)}</div></div>)}</div>; }

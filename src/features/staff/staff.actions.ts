@@ -1,0 +1,17 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { requirePermission } from "@/lib/permissions";
+import { requireTenant } from "@/lib/tenant";
+import { getUserPermissionKeys } from "@/features/permissions/permissions.service";
+import { assignStaffDirectPermissionsSchema, assignStaffRoleSchema, createStaffSchema, deleteStaffSchema, updateStaffSchema } from "./staff.schema";
+import { assignDirectPermissionsToStaff, assignRoleToStaff, createStaff, softDeleteStaff, updateStaff } from "./staff.service";
+import type { StaffActionResult, StaffContext } from "./staff.types";
+async function ctx(permission: string): Promise<StaffContext> { const t = await requireTenant(); await requirePermission(permission); return { agencyId: t.agencyId, userId: t.userId, userRole: t.userRole, permissions: await getUserPermissionKeys(t.userId) }; }
+const vals = (fd: FormData, keys: string[]) => Object.fromEntries(keys.map((k) => [k, fd.get(k) || undefined]));
+const err = <T = unknown>(e: unknown): StaffActionResult<T> => e && typeof e === "object" && "flatten" in e && typeof e.flatten === "function" ? { success: false, error: "Validation failed.", fieldErrors: e.flatten().fieldErrors } : { success: false, error: e instanceof Error ? e.message : "Something went wrong." };
+function rv(id?: string) { revalidatePath("/agency/staff"); if (id) { revalidatePath(`/agency/staff/${id}`); revalidatePath(`/agency/staff/${id}/edit`); } }
+export async function createStaffAction(fd: FormData): Promise<StaffActionResult<{ id: string }>> { try { const c = await ctx("staff.create"); const p = createStaffSchema.parse(vals(fd, ["name","email","mobile","password","roleId","department","assignedBranch","status"])); const u = await createStaff(c, p); rv(u.id); return { success: true, message: "Staff created.", data: { id: u.id } }; } catch(e) { return err(e); } }
+export async function updateStaffAction(fd: FormData): Promise<StaffActionResult> { try { const c = await ctx("staff.update"); const p = updateStaffSchema.parse(vals(fd, ["id","name","email","mobile","password","roleId","department","assignedBranch","status"])); await updateStaff(c, p.id, p); rv(p.id); return { success: true, message: "Staff updated." }; } catch(e) { return err(e); } }
+export async function deleteStaffAction(fd: FormData): Promise<StaffActionResult> { try { const c = await ctx("staff.delete"); const p = deleteStaffSchema.parse({ id: fd.get("id") }); await softDeleteStaff(c, p.id); rv(p.id); return { success: true, message: "Staff deleted." }; } catch(e) { return err(e); } }
+export async function assignStaffRoleAction(fd: FormData): Promise<StaffActionResult> { try { const c = await ctx("staff.assign_role"); const p = assignStaffRoleSchema.parse({ staffUserId: fd.get("staffUserId"), roleId: fd.get("roleId") || undefined }); await assignRoleToStaff(c, p.staffUserId, p.roleId || null); rv(p.staffUserId); return { success: true, message: "Role assigned." }; } catch(e) { return err(e); } }
+export async function assignDirectStaffPermissionsAction(fd: FormData): Promise<StaffActionResult> { try { const c = await ctx("staff.assign_role"); const p = assignStaffDirectPermissionsSchema.parse({ staffUserId: fd.get("staffUserId"), permissionIds: fd.getAll("permissionIds").map(String) }); await assignDirectPermissionsToStaff(c, p.staffUserId, p.permissionIds); rv(p.staffUserId); return { success: true, message: "Direct permissions updated." }; } catch(e) { return err(e); } }

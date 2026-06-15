@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.wwebjs_auth/
+.wwebjs_cache/
+.whatsapp-sessions/
+tsconfig.tsbuildinfo
+.DS_Store
+.chrome-stderr.log

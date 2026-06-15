@@ -1,0 +1,11 @@
+node_modules
+.next
+coverage
+drizzle
+tests
+.git
+.env
+.env.production
+.env.local
+QA_REPORT.md
+npm-debug.log

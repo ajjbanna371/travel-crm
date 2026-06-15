@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1781065325318,
+      "tag": "0000_wooden_dragon_lord",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1781065325319,
+      "tag": "0001_fastag_multiple_vehicle_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1781065325320,
+      "tag": "0002_driver_assignment_responses",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1781088913418,
+      "tag": "0003_faithful_ulik",
+      "breakpoints": true
+    }
+  ]
+}

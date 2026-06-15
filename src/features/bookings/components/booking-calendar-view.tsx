@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { BookingStatusBadge } from "./booking-status-badge";
+import type { BookingListRow } from "../bookings.types";
+export function BookingCalendarView({ bookings }: { bookings: BookingListRow[] }) { const groups = Map.groupBy(bookings, b => b.travelDate.toISOString().slice(0,10)); return <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from(groups.entries()).map(([date, rows]) => <div key={date} className="rounded-xl border bg-card p-4"><p className="font-semibold">{new Date(date).toLocaleDateString("en-IN")}</p><div className="mt-3 space-y-2">{rows.map(b => <Link key={b.id} href={`/agency/bookings/${b.id}`} className="block rounded-lg border p-3 text-sm"><p className="font-medium">{b.customerName}</p><p className="text-xs text-muted-foreground">{b.bookingNumber} · {b.packageTitle || "Custom"}</p><div className="mt-2"><BookingStatusBadge status={b.bookingStatus} /></div></Link>)}</div></div>)}</div>; }

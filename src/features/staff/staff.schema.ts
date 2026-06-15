@@ -1,0 +1,11 @@
+import { z } from "zod";
+const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
+const optionalUuid = z.string().uuid().optional().or(z.literal(""));
+export const createStaffSchema = z.object({ name: z.string().trim().min(2).max(120), email: z.string().trim().email().toLowerCase(), mobile: z.string().trim().min(7).max(20).optional().or(z.literal("")), password: z.string().min(6), roleId: optionalUuid, department: optionalText(100), assignedBranch: optionalText(100), status: z.enum(["active", "inactive"]).default("active") });
+export const updateStaffSchema = createStaffSchema.partial().extend({ id: z.string().uuid(), password: z.string().min(6).optional().or(z.literal("")) });
+export const staffFiltersSchema = z.object({ search: optionalText(120), status: z.enum(["active", "inactive"]).optional().or(z.literal("")) });
+export const assignStaffRoleSchema = z.object({ staffUserId: z.string().uuid(), roleId: z.string().uuid().optional().or(z.literal("")) });
+export const assignStaffDirectPermissionsSchema = z.object({ staffUserId: z.string().uuid(), permissionIds: z.array(z.string().uuid()).default([]) });
+export const deleteStaffSchema = z.object({ id: z.string().uuid() });
+export type CreateStaffInput = z.infer<typeof createStaffSchema>;
+export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;

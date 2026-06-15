@@ -1,0 +1,3 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StaffStatusBadge } from "./staff-status-badge";
+export function StaffProfileCard({ staff }: { staff: any }) { return <Card className="rounded-2xl"><CardHeader className="p-4"><CardTitle>{staff.name}</CardTitle></CardHeader><CardContent className="space-y-2 p-4 pt-0 text-sm"><StaffStatusBadge active={staff.isActive}/>{["email","mobile","department","assignedBranch","roleName"].map(k=><div key={k} className="flex justify-between"><span className="text-muted-foreground">{k}</span><span>{staff[k] || "-"}</span></div>)}</CardContent></Card>; }

@@ -1,0 +1,7 @@
+import { Star } from "lucide-react";
+import type { PublicAgencyContext } from "../public.types";
+
+export function TestimonialsSection({ agency }: { agency: PublicAgencyContext }) {
+  const rows = agency.branding.testimonials;
+  return <section className="bg-slate-50 py-20"><div className="mx-auto max-w-7xl px-4"><div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"><div><h2 className="font-heading text-3xl font-semibold md:text-4xl">Customer stories</h2><p className="mt-3 max-w-2xl text-muted-foreground">Real feedback from travelers who planned package trips, custom routes, and family holidays.</p></div><div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-sm"><Star className="h-4 w-4 fill-amber-400 text-amber-400" /> Trusted travel planning</div></div>{rows.length ? <div className="mt-8 grid gap-4 md:grid-cols-3">{rows.map((item) => <article key={item.name} className="rounded-2xl border bg-white p-6 shadow-sm"><div className="flex gap-1">{Array.from({ length: item.rating }).map((_, i) => <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />)}</div><p className="mt-4 text-sm leading-6 text-muted-foreground">&ldquo;{item.text}&rdquo;</p><p className="mt-5 font-semibold">{item.name}</p></article>)}</div> : <p className="mt-8 rounded-2xl border bg-white p-6 text-muted-foreground">Customer stories coming soon.</p>}</div></section>;
+}

@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Edit } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { requirePermission } from "@/lib/permissions";
+import { requireTenant } from "@/lib/tenant";
+import { getUserPermissionKeys } from "@/features/permissions/permissions.service";
+import { BookingCancelDialog } from "@/features/bookings/components/booking-cancel-dialog";
+import { BookingAssignmentCard } from "@/features/bookings/components/booking-assignment-card";
+import { BookingCustomerCard } from "@/features/bookings/components/booking-customer-card";
+import { BookingPackageCard } from "@/features/bookings/components/booking-package-card";
+import { BookingBillingCard } from "@/features/bookings/components/booking-billing-card";
+import { BookingCreateQuotationButton } from "@/features/bookings/components/booking-create-quotation-button";
+import { BookingPaymentCard } from "@/features/bookings/components/booking-payment-card";
+import { BookingProfileCard } from "@/features/bookings/components/booking-profile-card";
+import { BookingStatusDialog } from "@/features/bookings/components/booking-status-dialog";
+import { BookingSummaryCard } from "@/features/bookings/components/booking-summary-card";
+import { BookingTimeline } from "@/features/bookings/components/booking-timeline";
+import { getBookingAgencyProfile, getBookingById, getBookingQuotations, getBookingTimeline } from "@/features/bookings/bookings.service";
+import { getBookingCustomizations } from "@/features/customizations/customizations.service";
+import { CustomizationStatusBadge } from "@/features/customizations/components/customization-status-badge";
+import { QuotationStatusBadge } from "@/features/quotations/components/quotation-status-badge";
+export default async function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const tenant = await requireTenant(); await requirePermission("booking.view"); const { id } = await params;
+  const context = { agencyId: tenant.agencyId, userId: tenant.userId, userRole: tenant.userRole, permissions: await getUserPermissionKeys(tenant.userId) };
+  const [booking, timeline, customizations, agency, quotations] = await Promise.all([getBookingById(context, id), getBookingTimeline(context, id), getBookingCustomizations(context, id), getBookingAgencyProfile(context), getBookingQuotations(context, id)]);
+  if (!booking) notFound();
+  return <div className="space-y-6"><div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"><PageHeader eyebrow="Booking" title={booking.bookingNumber} description="Booking details, billing, payment tracking, assignment, quotation, and timeline." /><div className="flex flex-wrap gap-2"><BookingCreateQuotationButton bookingId={booking.id} /><Link href={`/agency/bookings/${booking.id}/edit`}><Button><Edit className="h-4 w-4" /> Edit</Button></Link><BookingStatusDialog bookingId={booking.id} bookingStatus={booking.bookingStatus} tripStatus={booking.tripStatus} /></div></div><BookingProfileCard booking={booking} /><div className="grid gap-4 xl:grid-cols-2"><BookingSummaryCard booking={booking} /><BookingCustomerCard booking={booking} /><BookingPackageCard booking={booking} /><BookingBillingCard booking={booking} agency={agency} /><BookingPaymentCard booking={booking} /></div><BookingAssignmentCard booking={booking} /><Card className="rounded-xl"><CardContent className="space-y-3 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Quotations</h3><BookingCreateQuotationButton bookingId={booking.id} /></div>{quotations.length ? <div className="grid gap-2">{quotations.map((item) => <Link key={item.id} href={`/agency/quotations/${item.id}`} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-muted"><span><span className="font-medium">{item.quotationNumber}</span><span className="ml-2 text-muted-foreground">Rev {item.revisionNumber} · Rs. {Number(item.finalPrice).toLocaleString("en-IN")}</span></span><QuotationStatusBadge status={item.status} /></Link>)}</div> : <p className="text-sm text-muted-foreground">No quotation created for this booking yet.</p>}</CardContent></Card><Card className="rounded-xl"><CardContent className="space-y-3 p-4"><div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Customizations</h3><Link href={`/agency/bookings/${booking.id}/customizations`}><Button size="sm" variant="outline">View all</Button></Link></div>{customizations.length ? <div className="grid gap-2">{customizations.slice(0, 3).map((item) => <Link key={item.id} href={`/agency/customizations/${item.id}`} className="flex items-center justify-between rounded-lg border p-3 text-sm hover:bg-muted"><span>{item.requestType.replaceAll(",", ", ").replaceAll("_", " ")}</span><CustomizationStatusBadge status={item.status} /></Link>)}</div> : <p className="text-sm text-muted-foreground">No customization requests linked to this booking.</p>}</CardContent></Card><BookingCancelDialog bookingId={booking.id} /><BookingTimeline events={timeline} /></div>;
+}

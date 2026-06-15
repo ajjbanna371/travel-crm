@@ -1,0 +1,9 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { PACKAGE_CATEGORIES } from "@/features/packages/packages.constants";
+
+export function PackageFiltersPublic({ params, destinations }: { params: Record<string, string | undefined>; destinations: string[] }) {
+  return <form className="grid gap-3 rounded-2xl border bg-white p-4 shadow-sm md:grid-cols-4 xl:grid-cols-8"><Input name="search" placeholder="Search packages" defaultValue={params.search} className="md:col-span-2" /><Select name="destination" defaultValue={params.destination ?? ""}><option value="">All destinations</option>{destinations.map((item) => <option key={item}>{item}</option>)}</Select><Select name="category" defaultValue={params.category ?? ""}><option value="">All categories</option>{PACKAGE_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</Select><Input name="priceMin" type="number" placeholder="Min price" defaultValue={params.priceMin} /><Input name="priceMax" type="number" placeholder="Max price" defaultValue={params.priceMax} /><Input name="daysMin" type="number" placeholder="Min days" defaultValue={params.daysMin} /><Input name="daysMax" type="number" placeholder="Max days" defaultValue={params.daysMax} /><Input name="date" type="date" defaultValue={params.date} /><Select name="sort" defaultValue={params.sort ?? "latest"}><option value="latest">Latest</option><option value="price_asc">Price low to high</option><option value="price_desc">Price high to low</option><option value="days_asc">Shortest first</option></Select><div className="flex gap-2 md:col-span-4 xl:col-span-8"><Button>Apply</Button><Link href="/packages"><Button type="button" variant="outline">Reset</Button></Link></div></form>;
+}

@@ -1,0 +1,1 @@
+import { StatusBadge } from "@/components/ui/badge";import { VEHICLE_STATUS_TONES } from "../vehicles.constants";export function VehicleStatusBadge({status}:{status:string}){return <StatusBadge tone={VEHICLE_STATUS_TONES[status]??"neutral"}>{status}</StatusBadge>;}
